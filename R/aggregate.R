@@ -120,26 +120,30 @@ aggregate.sf = function(x, by, FUN, ..., do_union = TRUE, simplify = TRUE,
 #' # example Dasymetric mapping:
 #' # load nr of addresses per 10 km grid cell, to proxy population -> birth density:
 #' grd.addr = system.file("gpkg/grd_addr.gpkg", package="sf") |> read_sf()
-#' xgrd.addr = grd.addr # copy for plotting
-#' xgrd.addr$ones[grd.addr$ones==0] = 1 # so that logz shows finite values
-#' \donttest{plot(xgrd.addr, logz=TRUE, main = "nr of addresses per cell") # log scale}
 #' nc = st_transform(nc, st_crs(grd.addr))
 #' # avoid "assumes attributes are constant or uniform over areas" warnings:
-#' st_agr(nc) = c(BIR74 = "constant", BIR79 = "constant")
 #' st_agr(grd.addr) = c(ones = "constant")
+#' st_agr(nc) = c(BIR74 = "constant", BIR79 = "constant")
+#' \donttest{plot(nc["BIR74"], logz = TRUE, main = "county birth counts, 1974-")}
+#' bir0.grd = st_interpolate_aw(nc[c("BIR74","BIR79")], extensive = TRUE, grd.addr)
+#' \donttest{plot(bir0.grd["BIR74"], logz = TRUE, main = "area-weighted birth counts, 1974-")}
+#' xgrd.addr = grd.addr # copy for plotting
+#' xgrd.addr$ones[grd.addr$ones==0] = 1 # so that logz shows finite values
+#' \donttest{plot(xgrd.addr, logz = TRUE, main = "nr of addresses per cell") # log scale}
 #' # dasymetric mapping
 #' bir.grd = st_interpolate_aw(nc[c("BIR74","BIR79")], extensive = TRUE, grd.addr, weights = "ones")
 #' xbir.grd = bir.grd # copy for plotting
-#' xbir.grd$BIR74[xbir.grd$BIR74 == 0] = 1 # so that logz shows finite values
-#' \donttest{plot(xbir.grd["BIR74"], logz = TRUE, main = "redistributed birth counts, 1974-")}
+#' smallest_pos = function(x) min(x[x > 0])
+#' xbir.grd$BIR74[xbir.grd$BIR74 == 0] = smallest_pos(xbir.grd$BIR74) # again bc of logz
+#' \donttest{plot(xbir.grd["BIR74"], logz = TRUE, main = "dasym. redistributed birth counts, 1974-")}
 #' # verify sums:
 #' apply(as.data.frame(bir.grd)[1:2], 2, sum)
 #' apply(as.data.frame(nc)[c("BIR74", "BIR79")], 2, sum)
 #' # compare county-wise:
 #' st_agr(bir.grd) = c(BIR74 = "constant")
-#' aw = st_interpolate_aw(bir.grd["BIR74"], st_geometry(nc), extensive = TRUE)
-#' plot(nc$BIR74, aw$BIR74, log = 'xy', xlab = 'county-value', ylab = 'area-w interpolated')
-#' abline(0,1)
+#' \donttest{aw <- st_interpolate_aw(bir.grd["BIR74"], st_geometry(nc), extensive = TRUE)}
+#' \donttest{plot(nc$BIR74, aw$BIR74, log = 'xy', xlab = 'county-value', ylab = 'area-w interpolated')}
+#' \donttest{abline(0,1)}
 #' @export
 st_interpolate_aw = function(x, to, extensive, ...) UseMethod("st_interpolate_aw")
 
@@ -205,6 +209,24 @@ st_interpolate_aw.sf = function(x, to, extensive, ..., keep_NA = FALSE, na.rm = 
 	# clean up:
 	df$...area_t = df$...area_st = df$...area_s = df$Group.1 = NULL
 	st_set_agr(df, "aggregate")
+}
+
+#' @name interpolate_aw
+#' @export
+st_interpolate_aw.stars = function(x, to, extensive, ...) {
+	if (! requireNamespace("stars", quietly = TRUE))
+		stop("package stars required, please install it first")
+	ret = st_interpolate_aw(st_as_sf(x), to, extensive, ...)
+	geom = attr(ret, "sf_column")
+	dx = dim(x)
+	if (length(dx) > 2 && length(x) == 1 && length(ret) > 2) {
+		ret = merge(stars::st_as_stars(ret))
+		nd = names(stars::st_dimensions(x))
+		ret = stars::st_set_dimensions(ret, seq_along(dx), 
+								names = c(geom, paste0(nd[-(1:2)], collapse = ".")))
+		setNames(ret, names(x))
+	} else
+		ret
 }
 
 dasymetric = function(x, to, extensive, keep_NA, include_non_intersected) {
