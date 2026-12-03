@@ -233,8 +233,8 @@ CPL_geos_voronoi <- function(sfc, env, dTolerance = 0.0, bOnlyEdges = 1L) {
     .Call(`_sf_CPL_geos_voronoi`, sfc, env, dTolerance, bOnlyEdges)
 }
 
-CPL_geos_op2 <- function(op, sfcx, sfcy) {
-    .Call(`_sf_CPL_geos_op2`, op, sfcx, sfcy)
+CPL_geos_op2 <- function(op, sfcx, sfcy, dimensions = 7L) {
+    .Call(`_sf_CPL_geos_op2`, op, sfcx, sfcy, dimensions)
 }
 
 CPL_geos_dist_by_element <- function(sfc0, sfc1, which, par) {
@@ -279,6 +279,10 @@ CPL_line_project <- function(lines, points, normalized) {
 
 CPL_line_interpolate <- function(lines, dists, normalized) {
     .Call(`_sf_CPL_line_interpolate`, lines, dists, normalized)
+}
+
+CPL_grid_intersection_fractions <- function(p, geoms) {
+    .Call(`_sf_CPL_grid_intersection_fractions`, p, geoms)
 }
 
 CPL_hex_to_raw <- function(cx) {

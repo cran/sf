@@ -43,10 +43,6 @@ nc <- st_read(fname)
 ## ----eval=FALSE---------------------------------------------------------------
 # st_read(fname, stringsAsFactors = TRUE)
 
-## -----------------------------------------------------------------------------
-options(stringsAsFactors = TRUE)
-st_read(fname)
-
 ## ----eval=FALSE---------------------------------------------------------------
 # st_write(nc, "nc1.shp")
 

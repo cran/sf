@@ -74,7 +74,7 @@ ggplot() +
   geom_sf(data = nc, aes(fill = BIR74)) + 
   scale_y_continuous(breaks = 34:36)
 
-## -----------------------------------------------------------------------------
+## ----message=FALSE------------------------------------------------------------
 library(dplyr)
 library(tidyr)
 nc2 <- nc |> select(SID74, SID79, geom) |> gather(VAR, SID, -geom)

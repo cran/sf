@@ -759,14 +759,15 @@ BEGIN_RCPP
 END_RCPP
 }
 // CPL_geos_op2
-Rcpp::List CPL_geos_op2(std::string op, Rcpp::List sfcx, Rcpp::List sfcy);
-RcppExport SEXP _sf_CPL_geos_op2(SEXP opSEXP, SEXP sfcxSEXP, SEXP sfcySEXP) {
+Rcpp::List CPL_geos_op2(std::string op, Rcpp::List sfcx, Rcpp::List sfcy, int dimensions);
+RcppExport SEXP _sf_CPL_geos_op2(SEXP opSEXP, SEXP sfcxSEXP, SEXP sfcySEXP, SEXP dimensionsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< std::string >::type op(opSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type sfcx(sfcxSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type sfcy(sfcySEXP);
-    rcpp_result_gen = Rcpp::wrap(CPL_geos_op2(op, sfcx, sfcy));
+    Rcpp::traits::input_parameter< int >::type dimensions(dimensionsSEXP);
+    rcpp_result_gen = Rcpp::wrap(CPL_geos_op2(op, sfcx, sfcy, dimensions));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -894,6 +895,17 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::NumericVector >::type dists(distsSEXP);
     Rcpp::traits::input_parameter< bool >::type normalized(normalizedSEXP);
     rcpp_result_gen = Rcpp::wrap(CPL_line_interpolate(lines, dists, normalized));
+    return rcpp_result_gen;
+END_RCPP
+}
+// CPL_grid_intersection_fractions
+Rcpp::NumericVector CPL_grid_intersection_fractions(Rcpp::NumericVector p, Rcpp::List geoms);
+RcppExport SEXP _sf_CPL_grid_intersection_fractions(SEXP pSEXP, SEXP geomsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type p(pSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type geoms(geomsSEXP);
+    rcpp_result_gen = Rcpp::wrap(CPL_grid_intersection_fractions(p, geoms));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1485,7 +1497,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_sf_CPL_geos_snap", (DL_FUNC) &_sf_CPL_geos_snap, 3},
     {"_sf_CPL_geos_op", (DL_FUNC) &_sf_CPL_geos_op, 11},
     {"_sf_CPL_geos_voronoi", (DL_FUNC) &_sf_CPL_geos_voronoi, 4},
-    {"_sf_CPL_geos_op2", (DL_FUNC) &_sf_CPL_geos_op2, 3},
+    {"_sf_CPL_geos_op2", (DL_FUNC) &_sf_CPL_geos_op2, 4},
     {"_sf_CPL_geos_dist_by_element", (DL_FUNC) &_sf_CPL_geos_dist_by_element, 4},
     {"_sf_CPL_geos_version", (DL_FUNC) &_sf_CPL_geos_version, 2},
     {"_sf_CPL_geos_op2_by_element", (DL_FUNC) &_sf_CPL_geos_op2_by_element, 3},
@@ -1497,6 +1509,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_sf_CPL_nary_intersection", (DL_FUNC) &_sf_CPL_nary_intersection, 1},
     {"_sf_CPL_line_project", (DL_FUNC) &_sf_CPL_line_project, 3},
     {"_sf_CPL_line_interpolate", (DL_FUNC) &_sf_CPL_line_interpolate, 3},
+    {"_sf_CPL_grid_intersection_fractions", (DL_FUNC) &_sf_CPL_grid_intersection_fractions, 2},
     {"_sf_CPL_hex_to_raw", (DL_FUNC) &_sf_CPL_hex_to_raw, 1},
     {"_sf_CPL_raw_to_hex", (DL_FUNC) &_sf_CPL_raw_to_hex, 1},
     {"_sf_CPL_read_mdim", (DL_FUNC) &_sf_CPL_read_mdim, 8},

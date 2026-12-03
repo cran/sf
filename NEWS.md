@@ -1,8 +1,28 @@
+# version 1.1-4
+
+* Keep geometries when a neighboring collection is empty; #2639
+
+* Print the underlying geometry type for sfc subclasses; #2638 
+
+* increase minimum PROJ requirement from 4.8.0 to 6.0.0 (released Mar 1, 2019); #2641
+
+* `st_intersection()` accepts `dimensions = c("point" "polyline", "polygon")` (choose 1, 2 or 3) to constrain geometries returned
+
+* optimize `st_interpolate_aw()` for regular gridded source or target geometries (using `GEOS::GEOSGridIntersectionFractions()` which requires GEOS >= 3.14); #2624, and also for the case where both `x` and `to` are regular or rectilinear (`stars`) rasters; #2624
+
+* add `TIN`, `POLYHEDRALSURFACE`, `TRIANGLE`, `CIRCULARSTRING`, `COMPOUNDCURVE`, `CURVE`, and `MULTICURVE` to vctrs methods; #2632
+
+* `st_combine()` preserves the precision of input object; #2618
+
+* fix `st_write()` for writing binary blobs; #2629
+
 # version 1.1-3
 
 * move `st_interpolate_aw.stars()` from `stars` to `sf`, to get ready for using `GEOS::GEOSGridIntersectionFractions()` in the future
 
 * guess Parquet driver from `.parquet` file extension; #2506
+
+* restore the graphics state after a failed `plot.sf()` key; #2611
 
 * adapt tests to changes in GEOS >= 3.15.0
 
@@ -1256,4 +1276,3 @@
 * add and fix `st_agr` API, to set and get attribute-to-geometry relationships
 
 # version 0.2-8, Jan 5, 2017
-
